@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Biblioteca - Demo</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f3f5f7; color: #1f2937; }
+    header { background: #172554; color: white; padding: 1.25rem 2rem; }
+    main { max-width: 1100px; margin: 1.5rem auto; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit,minmax(320px,1fr)); }
+    section { background: white; border-radius: 8px; padding: 1rem; box-shadow: 0 2px 8px #0001; }
+    h2 { margin-top: 0; }
+    select, input, button { width: 100%; box-sizing: border-box; padding: .65rem; margin: .25rem 0 .75rem; }
+    button { border: 0; border-radius: 4px; background: #2563eb; color: white; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { text-align: left; border-bottom: 1px solid #ddd; padding: .45rem; }
+    #message { grid-column: 1/-1; min-height: 1.2rem; }
+  </style>
+</head>
+<body>
+  <header><h1>Demo - Gestion de Biblioteca</h1></header>
+  <main>
+    <section>
+      <h2>Crear prestamo</h2>
+      <label for="user">Usuario</label><select id="user"></select>
+      <label for="book">Libro</label><select id="book"></select>
+      <label for="returnDate">Devolucion esperada</label><input id="returnDate" type="date">
+      <button id="createLoan">Crear prestamo</button>
+    </section>
+    <section>
+      <h2>Libros</h2><table><thead><tr><th>ID</th><th>Titulo</th><th>Disponible</th></tr></thead><tbody id="books"></tbody></table>
+    </section>
+    <section>
+      <h2>Prestamos</h2><table><thead><tr><th>ID</th><th>Libro</th><th>Estado</th></tr></thead><tbody id="loans"></tbody></table>
+    </section>
+    <section id="message" aria-live="polite"></section>
+  </main>
+  <script>
+    const api = '/api';
+    const $ = (id) => document.getElementById(id);
+    const defaultDate = () => { const d = new Date(); d.setDate(d.getDate() + 14); return d.toISOString().slice(0, 10); };
+    $('returnDate').value = defaultDate();
+
+    async function request(path, options = {}) {
+      const response = await fetch(api + path, options);
+      const text = await response.text();
+      let body = text;
+      try { body = text ? JSON.parse(text) : null; } catch {}
+      if (!response.ok) throw new Error(typeof body === 'string' ? body : (body.message || 'Error de API'));
+      return body;
+    }
+
+    async function refresh() {
+      const [users, books, loans] = await Promise.all([
+        request('/users'), request('/books'), request('/loans')
+      ]);
+      $('user').innerHTML = users.map(u => `<option value="${u.id}">${u.name} ${u.lastname} (${u.dni})</option>`).join('');
+      $('book').innerHTML = books.map(b => `<option value="${b.id}">${b.title} - disponibles: ${b.availableStock}</option>`).join('');
+      $('books').innerHTML = books.map(b => `<tr><td>${b.id}</td><td>${b.title}</td><td>${b.availableStock}/${b.totalStock}</td></tr>`).join('');
+      $('loans').innerHTML = loans.map(l => `<tr><td>${l.id}</td><td>${l.bookTitle}</td><td>${l.status}</td></tr>`).join('');
+    }
+
+    $('createLoan').addEventListener('click', async () => {
+      try {
+        await request('/loans', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            userId: Number($('user').value),
+            bookId: Number($('book').value),
+            expectedReturnDate: $('returnDate').value
+          })
+        });
+        $('message').textContent = 'Prestamo creado correctamente.';
+        await refresh();
+      } catch (error) {
+        $('message').textContent = error.message;
+      }
+    });
+
+    refresh().catch(error => $('message').textContent = error.message);
+  </script>
+</body>
+</html>
