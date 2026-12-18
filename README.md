@@ -38,6 +38,13 @@ Luego abrir:
 - API de prestamos: http://localhost:8080/api/loans
 - Consola H2: http://localhost:8080/h2-console
 
+La demo web incluye dos modos:
+
+- **Empleado:** registra usuarios y libros, crea prestamos directos, aprueba o rechaza solicitudes y registra devoluciones.
+- **Cliente:** se registra, consulta el catalogo disponible y envia solicitudes de prestamo.
+
+La interfaz de demostracion no implementa autenticacion ni permisos reales. Identifica a los usuarios por DNI/seleccion para facilitar la prueba.
+
 La consola H2 usa:
 
 - JDBC URL: `jdbc:h2:mem:biblioteca-demo`
@@ -78,6 +85,20 @@ POST /api/loans
   "expectedReturnDate": "2026-12-31"
 }
 ```
+
+Solicitar un prestamo como cliente:
+
+```json
+POST /api/loans/request
+{
+  "userId": 1,
+  "bookId": 1,
+  "expectedReturnDate": "2026-12-31"
+}
+```
+
+El empleado puede aprobar o rechazar la solicitud con `PUT /api/loans/{id}/approve` y
+`PUT /api/loans/{id}/reject`.
 
 ## Perfil MySQL
 

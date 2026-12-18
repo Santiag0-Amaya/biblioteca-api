@@ -12,6 +12,9 @@ public interface ILoanService {
     
     // CREATE
     Loan addLoan(Loan loan);
+    Loan requestLoan(Loan loan);
+    boolean approveLoan(int idLoan);
+    boolean rejectLoan(int idLoan);
     
     // DELETE
     boolean removeLoan(int idLoan);

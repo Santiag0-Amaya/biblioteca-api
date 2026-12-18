@@ -94,6 +94,39 @@ public class LoanController {
         }
         return ResponseEntity.status(HttpStatus.CREATED).body(toDto(addedLoan));
     }
+
+    @PostMapping("/request")
+    public ResponseEntity<?> requestLoan(@RequestBody LoanCreateRequestDto loanRequestDto) {
+        if (loanRequestDto == null
+                || loanRequestDto.getUserId() == null
+                || loanRequestDto.getUserId() <= 0
+                || loanRequestDto.getBookId() == null
+                || loanRequestDto.getBookId() <= 0) {
+            return ResponseEntity.badRequest().body("Los datos de la solicitud no son validos");
+        }
+
+        Loan requestedLoan = loanService.requestLoan(toEntity(loanRequestDto));
+        if (requestedLoan == null) {
+            return ResponseEntity.badRequest().body("No se pudo registrar la solicitud");
+        }
+        return ResponseEntity.status(HttpStatus.CREATED).body(toDto(requestedLoan));
+    }
+
+    @PutMapping("/{id}/approve")
+    public ResponseEntity<?> approveLoan(@PathVariable int id) {
+        if (!loanService.approveLoan(id)) {
+            return ResponseEntity.badRequest().body("No se pudo aprobar la solicitud");
+        }
+        return ResponseEntity.ok("Solicitud aprobada");
+    }
+
+    @PutMapping("/{id}/reject")
+    public ResponseEntity<?> rejectLoan(@PathVariable int id) {
+        if (!loanService.rejectLoan(id)) {
+            return ResponseEntity.badRequest().body("No se pudo rechazar la solicitud");
+        }
+        return ResponseEntity.ok("Solicitud rechazada");
+    }
     
     @PutMapping ("/{id}")
     public ResponseEntity<?> editLoan(@PathVariable int id, @RequestBody LoanUpdateRequestDto loanRequestDto) {

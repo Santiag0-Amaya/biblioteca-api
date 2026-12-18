@@ -5,80 +5,176 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Biblioteca - Demo</title>
   <style>
-    body { font-family: Arial, sans-serif; margin: 0; background: #f3f5f7; color: #1f2937; }
-    header { background: #172554; color: white; padding: 1.25rem 2rem; }
-    main { max-width: 1100px; margin: 1.5rem auto; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit,minmax(320px,1fr)); }
-    section { background: white; border-radius: 8px; padding: 1rem; box-shadow: 0 2px 8px #0001; }
-    h2 { margin-top: 0; }
-    select, input, button { width: 100%; box-sizing: border-box; padding: .65rem; margin: .25rem 0 .75rem; }
-    button { border: 0; border-radius: 4px; background: #2563eb; color: white; cursor: pointer; }
-    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-    th, td { text-align: left; border-bottom: 1px solid #ddd; padding: .45rem; }
-    #message { grid-column: 1/-1; min-height: 1.2rem; }
+    body { font-family: Arial,sans-serif; margin:0; background:#f3f5f7; color:#1f2937; }
+    header { background:#172554; color:white; padding:1rem 2rem; display:flex; justify-content:space-between; align-items:center; }
+    nav button { width:auto; margin-left:.5rem; background:#334155; }
+    main { max-width:1100px; margin:1.5rem auto; padding:0 1rem; }
+    .grid { display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); }
+    section, .panel { background:white; border-radius:8px; padding:1rem; box-shadow:0 2px 8px #0001; }
+    h2,h3 { margin-top:0; }
+    input,select,button { box-sizing:border-box; padding:.65rem; margin:.25rem 0 .75rem; }
+    input,select { width:100%; }
+    button { border:0; border-radius:4px; background:#2563eb; color:white; cursor:pointer; }
+    button.secondary { background:#64748b; }
+    button.danger { background:#dc2626; }
+    table { width:100%; border-collapse:collapse; font-size:.9rem; }
+    th,td { text-align:left; border-bottom:1px solid #ddd; padding:.45rem; }
+    .hidden { display:none; }
+    #message { min-height:1.2rem; color:#1d4ed8; }
   </style>
 </head>
 <body>
-  <header><h1>Demo - Gestion de Biblioteca</h1></header>
+  <header>
+    <h1>Gestion de Biblioteca</h1>
+    <nav>
+      <button id="employeeMode">Empleado</button>
+      <button id="clientMode">Cliente</button>
+    </nav>
+  </header>
   <main>
-    <section>
-      <h2>Crear prestamo</h2>
-      <label for="user">Usuario</label><select id="user"></select>
-      <label for="book">Libro</label><select id="book"></select>
-      <label for="returnDate">Devolucion esperada</label><input id="returnDate" type="date">
-      <button id="createLoan">Crear prestamo</button>
-    </section>
-    <section>
-      <h2>Libros</h2><table><thead><tr><th>ID</th><th>Titulo</th><th>Disponible</th></tr></thead><tbody id="books"></tbody></table>
-    </section>
-    <section>
-      <h2>Prestamos</h2><table><thead><tr><th>ID</th><th>Libro</th><th>Estado</th></tr></thead><tbody id="loans"></tbody></table>
-    </section>
-    <section id="message" aria-live="polite"></section>
+    <p id="message" aria-live="polite"></p>
+
+    <div id="employee" class="hidden">
+      <div class="grid">
+        <section>
+          <h2>Nuevo usuario</h2>
+          <input id="uDni" placeholder="DNI">
+          <input id="uName" placeholder="Nombre">
+          <input id="uLastname" placeholder="Apellido">
+          <input id="uEmail" placeholder="Email">
+          <input id="uPhone" placeholder="Telefono">
+          <button id="addUser">Registrar usuario</button>
+        </section>
+        <section>
+          <h2>Nuevo libro</h2>
+          <input id="bTitle" placeholder="Titulo">
+          <input id="bAuthor" placeholder="Autor">
+          <input id="bIsbn" placeholder="ISBN">
+          <input id="bYear" type="number" placeholder="Ano">
+          <input id="bStock" type="number" min="1" placeholder="Stock">
+          <button id="addBook">Agregar libro</button>
+        </section>
+        <section>
+          <h2>Prestamo directo</h2>
+          <label>Usuario</label><select id="directUser"></select>
+          <label>Libro</label><select id="directBook"></select>
+          <label>Devolucion esperada</label><input id="directDate" type="date">
+          <button id="addDirectLoan">Crear prestamo</button>
+        </section>
+      </div>
+
+      <section style="margin-top:1rem">
+        <h2>Solicitudes y prestamos</h2>
+        <table><thead><tr><th>ID</th><th>Libro</th><th>Usuario</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="employeeLoans"></tbody></table>
+      </section>
+      <section style="margin-top:1rem">
+        <h2>Inventario</h2>
+        <table><thead><tr><th>ID</th><th>Titulo</th><th>Autor</th><th>Disponible</th></tr></thead><tbody id="employeeBooks"></tbody></table>
+      </section>
+    </div>
+
+    <div id="client" class="hidden">
+      <div class="grid">
+        <section>
+          <h2>Registrarme como cliente</h2>
+          <input id="cDni" placeholder="DNI">
+          <input id="cName" placeholder="Nombre">
+          <input id="cLastname" placeholder="Apellido">
+          <input id="cEmail" placeholder="Email">
+          <input id="cPhone" placeholder="Telefono">
+          <button id="registerClient">Registrarme</button>
+        </section>
+        <section>
+          <h2>Solicitar un libro</h2>
+          <label>Usuario registrado</label><select id="clientUser"></select>
+          <label>Libro</label><select id="clientBook"></select>
+          <label>Devolucion deseada</label><input id="clientDate" type="date">
+          <button id="requestLoan">Enviar solicitud</button>
+        </section>
+      </div>
+      <section style="margin-top:1rem">
+        <h2>Catalogo disponible</h2>
+        <table><thead><tr><th>Titulo</th><th>Autor</th><th>Disponible</th></tr></thead><tbody id="clientBooks"></tbody></table>
+      </section>
+    </div>
   </main>
   <script>
-    const api = '/api';
-    const $ = (id) => document.getElementById(id);
-    const defaultDate = () => { const d = new Date(); d.setDate(d.getDate() + 14); return d.toISOString().slice(0, 10); };
-    $('returnDate').value = defaultDate();
+    const api='/api', $=id=>document.getElementById(id);
+    const dateIn=(days)=>{const d=new Date();d.setDate(d.getDate()+days);return d.toISOString().slice(0,10)};
+    $('directDate').value=dateIn(14); $('clientDate').value=dateIn(14);
 
-    async function request(path, options = {}) {
-      const response = await fetch(api + path, options);
-      const text = await response.text();
-      let body = text;
-      try { body = text ? JSON.parse(text) : null; } catch {}
-      if (!response.ok) throw new Error(typeof body === 'string' ? body : (body.message || 'Error de API'));
+    async function request(path, options={}) {
+      const response=await fetch(api+path,options);
+      const text=await response.text(); let body=text;
+      try { body=text?JSON.parse(text):null } catch {}
+      if(!response.ok) throw new Error(typeof body==='string'?body:(body?.message||'Error de API'));
       return body;
     }
+    function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
-    async function refresh() {
-      const [users, books, loans] = await Promise.all([
-        request('/users'), request('/books'), request('/loans')
-      ]);
-      $('user').innerHTML = users.map(u => `<option value="${u.id}">${u.name} ${u.lastname} (${u.dni})</option>`).join('');
-      $('book').innerHTML = books.map(b => `<option value="${b.id}">${b.title} - disponibles: ${b.availableStock}</option>`).join('');
-      $('books').innerHTML = books.map(b => `<tr><td>${b.id}</td><td>${b.title}</td><td>${b.availableStock}/${b.totalStock}</td></tr>`).join('');
-      $('loans').innerHTML = loans.map(l => `<tr><td>${l.id}</td><td>${l.bookTitle}</td><td>${l.status}</td></tr>`).join('');
+    function showMode(mode) {
+      $('employee').classList.toggle('hidden',mode!=='employee');
+      $('client').classList.toggle('hidden',mode!=='client');
+      if(mode==='employee') refreshEmployee(); else refreshClient();
+    }
+    $('employeeMode').onclick=()=>showMode('employee');
+    $('clientMode').onclick=()=>showMode('client');
+
+    async function refreshEmployee(){
+      try {
+        const [users,books,loans]=await Promise.all([request('/users'),request('/books'),request('/loans')]);
+        $('directUser').innerHTML=users.map(u=>`<option value="${u.id}">${esc(u.name)} ${esc(u.lastname)} (${esc(u.dni)})</option>`).join('');
+        $('directBook').innerHTML=books.filter(b=>b.availableStock>0).map(b=>`<option value="${b.id}">${esc(b.title)} (${b.availableStock})</option>`).join('');
+        $('employeeBooks').innerHTML=books.map(b=>`<tr><td>${b.id}</td><td>${esc(b.title)}</td><td>${esc(b.author)}</td><td>${b.availableStock}/${b.totalStock}</td></tr>`).join('');
+        $('employeeLoans').innerHTML=loans.map(l=>{
+          let actions='';
+          if(l.status==='SOLICITADO') actions=`<button onclick="approve(${l.id})">Aprobar</button> <button class="danger" onclick="rejectLoan(${l.id})">Rechazar</button>`;
+          if(l.status==='ACTIVO') actions=`<button class="secondary" onclick="returnLoan(${l.id})">Registrar devolucion</button>`;
+          return `<tr><td>${l.id}</td><td>${esc(l.bookTitle)}</td><td>${esc(l.userDni)}</td><td>${esc(l.status)}</td><td>${actions}</td></tr>`;
+        }).join('');
+      } catch(e){$('message').textContent=e.message}
     }
 
-    $('createLoan').addEventListener('click', async () => {
+    async function refreshClient(){
       try {
-        await request('/loans', {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({
-            userId: Number($('user').value),
-            bookId: Number($('book').value),
-            expectedReturnDate: $('returnDate').value
-          })
-        });
-        $('message').textContent = 'Prestamo creado correctamente.';
-        await refresh();
-      } catch (error) {
-        $('message').textContent = error.message;
-      }
-    });
+        const [users,books]=await Promise.all([request('/users'),request('/books')]);
+        $('clientUser').innerHTML=users.map(u=>`<option value="${u.id}">${esc(u.name)} ${esc(u.lastname)} (${esc(u.dni)})</option>`).join('');
+        $('clientBook').innerHTML=books.filter(b=>b.availableStock>0).map(b=>`<option value="${b.id}">${esc(b.title)}</option>`).join('');
+        $('clientBooks').innerHTML=books.filter(b=>b.availableStock>0).map(b=>`<tr><td>${esc(b.title)}</td><td>${esc(b.author)}</td><td>${b.availableStock}</td></tr>`).join('');
+      } catch(e){$('message').textContent=e.message}
+    }
 
-    refresh().catch(error => $('message').textContent = error.message);
+    $('addUser').onclick=async()=>createUser({
+      dni:$('uDni').value,name:$('uName').value,lastname:$('uLastname').value,email:$('uEmail').value,phone:$('uPhone').value
+    });
+    $('registerClient').onclick=async()=>createUser({
+      dni:$('cDni').value,name:$('cName').value,lastname:$('cLastname').value,email:$('cEmail').value,phone:$('cPhone').value
+    });
+    async function createUser(data){
+      try { await request('/users',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}); $('message').textContent='Usuario registrado'; await refreshEmployee(); await refreshClient(); }
+      catch(e){$('message').textContent=e.message}
+    }
+
+    $('addBook').onclick=async()=>{
+      try {
+        const stock=Number($('bStock').value||0);
+        await request('/books',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:$('bTitle').value,author:$('bAuthor').value,isbn:$('bIsbn').value,publicationDate:Number($('bYear').value),totalStock:stock,availableStock:stock})});
+        $('message').textContent='Libro agregado'; await refreshEmployee(); await refreshClient();
+      }catch(e){$('message').textContent=e.message}
+    };
+
+    $('addDirectLoan').onclick=async()=>createLoan('/loans',$('directUser').value,$('directBook').value,$('directDate').value,'Prestamo creado');
+    $('requestLoan').onclick=async()=>createLoan('/loans/request',$('clientUser').value,$('clientBook').value,$('clientDate').value,'Solicitud enviada');
+    async function createLoan(path,userId,bookId,date,success){
+      try { await request(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:Number(userId),bookId:Number(bookId),expectedReturnDate:date})}); $('message').textContent=success; await refreshEmployee(); await refreshClient(); }
+      catch(e){$('message').textContent=e.message}
+    }
+
+    async function approve(id){try{await request(`/loans/${id}/approve`,{method:'PUT'});$('message').textContent='Solicitud aprobada';await refreshEmployee();await refreshClient()}catch(e){$('message').textContent=e.message}}
+    async function rejectLoan(id){try{await request(`/loans/${id}/reject`,{method:'PUT'});$('message').textContent='Solicitud rechazada';await refreshEmployee()}catch(e){$('message').textContent=e.message}}
+    async function returnLoan(id){try{await request(`/loans/${id}/register-return`,{method:'PUT'});$('message').textContent='Devolucion registrada';await refreshEmployee();await refreshClient()}catch(e){$('message').textContent=e.message}}
+
+    showMode('employee');
   </script>
 </body>
 </html>

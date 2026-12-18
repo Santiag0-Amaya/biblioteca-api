@@ -60,6 +60,53 @@ public class LoanService implements ILoanService{
 
         return loanRepository.save(loan);
     }
+
+    @Transactional
+    @Override
+    public Loan requestLoan(Loan loan) {
+        if (loan == null || loan.getUser() == null || loan.getBook() == null) return null;
+
+        User user = userRepository.findById(loan.getUser().getId()).orElse(null);
+        if (user == null || user.isDeleted() || !"VALIDO".equals(user.getStatus())) return null;
+
+        Book book = bookRepository.findById(loan.getBook().getId()).orElse(null);
+        if (book == null || book.isDeleted() || book.getAvailableStock() <= 0) return null;
+
+        loan.setUser(user);
+        loan.setBook(book);
+        loan.setLoanDate(null);
+        loan.setStatus("SOLICITADO");
+        loan.setRealReturnDate(null);
+        return loanRepository.save(loan);
+    }
+
+    @Transactional
+    @Override
+    public boolean approveLoan(int idLoan) {
+        Loan loan = loanRepository.findByIdForUpdate(idLoan).orElse(null);
+        if (loan == null || !"SOLICITADO".equals(loan.getStatus())) return false;
+
+        Book book = bookRepository.findByIdForUpdate(loan.getBook().getId()).orElse(null);
+        if (book == null || book.isDeleted() || book.getAvailableStock() <= 0) return false;
+
+        book.setAvailableStock(book.getAvailableStock() - 1);
+        bookRepository.save(book);
+        loan.setLoanDate(LocalDate.now());
+        loan.setStatus("ACTIVO");
+        loanRepository.save(loan);
+        return true;
+    }
+
+    @Transactional
+    @Override
+    public boolean rejectLoan(int idLoan) {
+        Loan loan = loanRepository.findByIdForUpdate(idLoan).orElse(null);
+        if (loan == null || !"SOLICITADO".equals(loan.getStatus())) return false;
+
+        loan.setStatus("RECHAZADO");
+        loanRepository.save(loan);
+        return true;
+    }
     
     @Transactional
     @Override
@@ -69,7 +116,9 @@ public class LoanService implements ILoanService{
             return false;
         }
 
-        if (!"DEVUELTO".equals(loan.getStatus())) {
+        if (!"DEVUELTO".equals(loan.getStatus())
+                && !"SOLICITADO".equals(loan.getStatus())
+                && !"RECHAZADO".equals(loan.getStatus())) {
             if (loan.getBook() == null) { //si tiene un libro valido asociado
                 return false;
             }
@@ -115,6 +164,10 @@ public class LoanService implements ILoanService{
         }
 
         if ("DEVUELTO".equals(loan.getStatus())) {
+            return false;
+        }
+
+        if ("SOLICITADO".equals(loan.getStatus()) || "RECHAZADO".equals(loan.getStatus())) {
             return false;
         }
 
